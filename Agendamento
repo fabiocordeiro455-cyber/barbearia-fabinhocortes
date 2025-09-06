@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento Online - Barbearia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 min-h-screen flex items-center justify-center">
+  <div class="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8">
+
+    <!-- Step 1: Dados -->
+    <div id="step1" class="step">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Seus Dados</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">Nome</label>
+          <input type="text" id="firstName" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500" placeholder="Digite seu nome">
+        </div>
+        <div>
+          <label class="block text-gray-700 font-semibold mb-2">Sobrenome</label>
+          <input type="text" id="lastName" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500" placeholder="Digite seu sobrenome">
+        </div>
+        <button onclick="nextStep(2)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+          Continuar →
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Serviço -->
+    <div id="step2" class="step hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Escolha o Serviço</h2>
+      <div class="space-y-3">
+        <button onclick="selectService('Corte de Cabelo')" class="w-full p-3 bg-gray-100 rounded-lg hover:bg-blue-100">Corte de Cabelo</button>
+        <button onclick="selectService('Corte + Barba')" class="w-full p-3 bg-gray-100 rounded-lg hover:bg-blue-100">Corte + Barba</button>
+        <button onclick="selectService('Sobrancelha')" class="w-full p-3 bg-gray-100 rounded-lg hover:bg-blue-100">Sobrancelha</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Data -->
+    <div id="step3" class="step hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Escolha a Data</h2>
+      <input type="date" id="date" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-blue-500 mb-4">
+      <button onclick="nextStep(4)" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg">
+        Continuar →
+      </button>
+    </div>
+
+    <!-- Step 4: Horário -->
+    <div id="step4" class="step hidden">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Escolha o Horário</h2>
+      <p class="mb-4 text-gray-700">
+        <strong>Nome:</strong> <span id="userName"></span><br>
+        <strong>Serviço:</strong> <span id="service"></span><br>
+        <strong>Data:</strong> <span id="dateDisplay"></span>
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="selectTime('09:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">09:00</button>
+        <button onclick="selectTime('10:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">10:00</button>
+        <button onclick="selectTime('11:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">11:00</button>
+        <button onclick="selectTime('14:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">14:00</button>
+        <button onclick="selectTime('15:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">15:00</button>
+        <button onclick="selectTime('16:00')" class="p-3 bg-gray-100 rounded-lg hover:bg-blue-100">16:00</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 👉 Número do WhatsApp do barbeiro (formato: 55 + DDD + número)
+    const whatsappNumber = "5511999999999"; 
+
+    function showStep(step) {
+      document.querySelectorAll(".step").forEach(div => div.classList.add("hidden"));
+      document.getElementById("step" + step).classList.remove("hidden");
+    }
+
+    function nextStep(step) {
+      if (step === 2) {
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        if (!firstName || !lastName) {
+          alert("Preencha nome e sobrenome!");
+          return;
+        }
+        localStorage.setItem("firstName", firstName);
+        localStorage.setItem("lastName", lastName);
+      }
+      if (step === 4) {
+        const date = document.getElementById("date").value;
+        if (!date) {
+          alert("Selecione uma data!");
+          return;
+        }
+        localStorage.setItem("date", date);
+        document.getElementById("userName").textContent = localStorage.getItem("firstName") + " " + localStorage.getItem("lastName");
+        document.getElementById("service").textContent = localStorage.getItem("service");
+        document.getElementById("dateDisplay").textContent = date;
+      }
+      showStep(step);
+    }
+
+    function selectService(service) {
+      localStorage.setItem("service", service);
+      showStep(3);
+    }
+
+    function selectTime(time) {
+      localStorage.setItem("time", time);
+
+      const nome = localStorage.getItem("firstName") + " " + localStorage.getItem("lastName");
+      const servico = localStorage.getItem("service");
+      const data = localStorage.getItem("date");
+
+      const mensagem = `Olá, gostaria de confirmar meu agendamento:%0A
+👤 Nome: ${nome}%0A
+💈 Serviço: ${servico}%0A
+📅 Data: ${data}%0A
+⏰ Horário: ${time}`;
+
+      const url = `https://wa.me/${whatsappNumber}?text=${mensagem}`;
+      window.open(url, "_blank");
+
+      // Reinicia fluxo
+      localStorage.clear();
+      setTimeout(() => showStep(1), 2000);
+    }
+  </script>
+</body>
+</html>
